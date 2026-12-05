@@ -23,3 +23,9 @@
 - `tools/make_layers.py <출력폴더>`: 상단 띠·제목·노란선·하단 그라데이션·크레딧(static.png), 자막 말머리/큰자막 PNG, 리액션 말풍선, 꽃잎 프레임을 만든다. 제목·자막 문구는 파일 안 TITLE/CAPS를 바꿔 쓴다.
 - 글꼴: `apt-get install -y fonts-noto-cjk-extra` (Noto Sans CJK KR Black/Bold).
 - 합성: 원본을 위로 200px 올려(crop 위 200px, 아래 검정 pad) 발이 그라데이션에 안 가리게 하고, 자막은 5초마다(말머리 → 0.5초 뒤 큰 자막, 0.25초 페이드), 전환 때 분홍 빛 0.35초, 하이라이트 구간에 꽃잎.
+
+## 사람 확대 + 슬로우모션 (사용자 요청 기준)
+- 사람이 작게 보이면 따라가며 확대: `pip install "opencv-python-headless<5"` 후
+  `tools/detect_people.py 원본 길이 dets.json` → `tools/track_crop.py 원본 dets.json 길이 1.35 crop.mp4` (1.35배 확대, 두 사람 중심을 따라감).
+- 안고 돌기·회전 장면은 0.5배 슬로우모션: `minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,setpts=2*PTS,fps=30`.
+  회전 구간은 4fps 프레임 시트를 보고 직접 찾는다. 소리는 원본 음악을 끊김 없이 그대로 쓴다.

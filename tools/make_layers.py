@@ -58,11 +58,11 @@ img.save(f"{OUT}/static.png")
 # captions: (small, big parts)
 CAPS = [
     ("오늘도 한 곡", [("신나는 ", WHITE), ("시작", YEL)]),
+    ("꼭 안고 돌며", [("마음까지 ", WHITE), ("빙글", YEL)]),
     ("손끝이 닿는 순간", [("호흡이 ", WHITE), ("척척", YEL)]),
-    ("빙글 도는 턴", [("보는 맛이 ", WHITE), ("최고", YEL)]),
-    ("서로 눈 맞추며", [("마음이 ", WHITE), ("활짝", YEL)]),
-    ("리듬 타는 여유", [("이게 바로 ", WHITE), ("지루박!", YEL)]),
-    ("끝까지 신나게", [("오늘의 ", WHITE), ("명장면", YEL)]),
+    ("다시 안고 돌면", [("보는 맛이 ", WHITE), ("최고", YEL)]),
+    ("치마가 활짝", [("이게 바로 ", WHITE), ("지루박!", YEL)]),
+    ("마지막 한 바퀴", [("오늘의 ", WHITE), ("명장면", YEL)]),
 ]
 for i, (small, big) in enumerate(CAPS):
     a = Image.new("RGBA", (W, H), (0, 0, 0, 0))
