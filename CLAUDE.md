@@ -30,5 +30,8 @@
 - 사람이 작게 보이면 따라가며 확대: `pip install "opencv-python-headless<5"` 후
   `tools/detect_people.py 원본 길이 dets.json` → `tools/track_crop.py 원본 dets.json 길이 1.35 crop.mp4` (1.35배 확대, 두 사람 중심을 따라감). 6번째 인자는 두 사람 중심을 둘 세로 위치(기본 860). 머리가 제목 띠에 가리면 확대 1.4 / 위치 930.
 - 안고 돌기·회전 장면은 0.5배 슬로우모션: `minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,setpts=2*PTS,fps=30`.
-  회전 구간은 4fps 프레임 시트를 보고 직접 찾는다. 소리는 원본 음악을 끊김 없이 그대로 쓴다. 슬로우모션으로 영상이 원본보다 길어지면 음악 뒷부분을 앞쪽 구간 반복으로 이어 붙이고(acrossfade 1초) 끝 1.5초 페이드아웃.
+  회전 구간은 4fps 프레임 시트를 보고 직접 찾는다. 소리는 원본 음악을 끊김 없이 그대로 쓴다. **음악은 영상 끝까지 꾸준히 나와야 한다. 끝부분 페이드아웃 금지, 중간에 끊기면 안 된다.**
+  슬로우모션으로 영상이 원본보다 길어지면 음악을 따로 만든다: `ffmpeg -i 원본 -ss 2 -i 원본 -filter_complex "[0:a][1:a]acrossfade=d=1[a]" -map "[a]" music.wav`
+  (같은 입력을 asplit해서 acrossfade하면 소리가 원본보다 짧게 끊기는 문제가 있었다) 그다음 영상과 합치고 `-t 영상길이`로 자른다.
+  완성 후 ffprobe로 오디오 길이가 영상 길이와 같은지, 끝 2초 volumedetect가 앞부분과 비슷한지 확인한다.
 - 원본이 30초보다 짧으면 억지로 늘리지 않고 원본 길이(+슬로우모션)에 맞춘다.
