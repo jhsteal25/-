@@ -47,7 +47,7 @@ def parts(spec):
 
 TITLE = parts(CFG.get("title", "[신나는] 지루박 김밥댄스"))
 TITLE_SIZE = CFG.get("title_size", 96)
-CREDIT = CFG.get("credit", "♪ ○아리에스○   |   김밥댄스")
+CREDIT = CFG.get("credit", "♪ 김밥댄스")
 img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 d = ImageDraw.Draw(img)
 d.rectangle([0, 0, W, BAND], fill=BLACK)
