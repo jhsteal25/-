@@ -4,7 +4,7 @@ import sys, json, subprocess, cv2, numpy as np
 src, dets_p, dur, Z, out = sys.argv[1], sys.argv[2], float(sys.argv[3]), float(sys.argv[4]), sys.argv[5]
 W, H = 1080, 1920
 CW, CH = int(W / Z) // 2 * 2, int(H / Z) // 2 * 2
-TARGET_Y = 860  # where the couple's centre should land in the output frame
+TARGET_Y = float(sys.argv[6]) if len(sys.argv) > 6 else 860  # where the couple's centre lands in the output frame
 
 d = json.load(open(dets_p))
 ts, cx, cy = [], [], []
@@ -37,8 +37,9 @@ while True:
     t = i / fps
     if not ok or t >= dur: break
     x = np.interp(t, ts, cx); y = np.interp(t, ts, cy)
-    x0 = int(np.clip(x - CW / 2, 0, W - CW))
-    y0 = int(np.clip(y - TARGET_Y / Z, 0, H - CH))
+    fh, fw = fr.shape[:2]
+    x0 = int(np.clip(x - CW / 2, 0, fw - CW))
+    y0 = int(np.clip(y - TARGET_Y / Z, 0, fh - CH))
     crop = fr[y0:y0 + CH, x0:x0 + CW]
     ff.stdin.write(cv2.resize(crop, (W, H), interpolation=cv2.INTER_LANCZOS4).tobytes())
     i += 1

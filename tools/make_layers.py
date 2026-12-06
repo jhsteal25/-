@@ -1,7 +1,9 @@
-import sys, os, random, math
+import sys, os, random, math, re
 from PIL import Image, ImageDraw, ImageFont
 
 OUT = sys.argv[1]
+import json
+CFG = json.load(open(sys.argv[2], encoding="utf-8")) if len(sys.argv) > 2 else {}
 os.makedirs(OUT, exist_ok=True)
 W, H = 1080, 1920
 FONT = "/usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc"
@@ -36,8 +38,16 @@ def pill(draw, text, size, cy):
     draw.text((W / 2, cy), text, font=f, fill=BLACK, anchor="mm")
 
 # static frame: top band, label, title, line, bottom gradient, credit
-TITLE = [("신나는", YEL), (" 지루박 김밥댄스", WHITE)]
-CREDIT = "♪ ○아리에스○   |   김밥댄스"
+def parts(spec):
+    """"흰글씨 [노랑] 흰글씨" -> [(text, color)]"""
+    out = []
+    for i, chunk in enumerate(re.split(r"\[|\]", spec)):
+        if chunk: out.append((chunk, YEL if i % 2 else WHITE))
+    return out
+
+TITLE = parts(CFG.get("title", "[신나는] 지루박 김밥댄스"))
+TITLE_SIZE = CFG.get("title_size", 96)
+CREDIT = CFG.get("credit", "♪ ○아리에스○   |   김밥댄스")
 img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 d = ImageDraw.Draw(img)
 d.rectangle([0, 0, W, BAND], fill=BLACK)
@@ -45,7 +55,7 @@ lf = font(40, FONT_B)
 lw = d.textlength("사교댄스", font=lf)
 d.rounded_rectangle([60, 48, 60 + lw + 40, 112], radius=12, fill=YEL)
 d.text((80, 80), "사교댄스", font=lf, fill=BLACK, anchor="lm")
-two_tone(d, TITLE, 96, 198)
+two_tone(d, TITLE, TITLE_SIZE, 198)
 d.rectangle([0, BAND - 6, W, BAND], fill=YEL)
 g0, g1 = int(H * 0.66), int(H * 0.84)
 for y in range(g0, H):
@@ -56,14 +66,9 @@ d.text((W / 2, int(H * 0.885)), CREDIT, font=cf, fill=WHITE, anchor="mm")
 img.save(f"{OUT}/static.png")
 
 # captions: (small, big parts)
-CAPS = [
-    ("오늘도 한 곡", [("신나는 ", WHITE), ("시작", YEL)]),
-    ("꼭 안고 돌며", [("마음까지 ", WHITE), ("빙글", YEL)]),
-    ("손끝이 닿는 순간", [("호흡이 ", WHITE), ("척척", YEL)]),
-    ("다시 안고 돌면", [("보는 맛이 ", WHITE), ("최고", YEL)]),
-    ("치마가 활짝", [("이게 바로 ", WHITE), ("지루박!", YEL)]),
-    ("마지막 한 바퀴", [("오늘의 ", WHITE), ("명장면", YEL)]),
-]
+CAPS = [(c[0], parts(c[1])) for c in CFG.get("caps", [
+    ["오늘도 한 곡", "신나는 [시작]"],
+])]
 for i, (small, big) in enumerate(CAPS):
     a = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     pill(ImageDraw.Draw(a), small, 44, int(H * 0.755))
@@ -74,7 +79,7 @@ for i, (small, big) in enumerate(CAPS):
 
 # reaction bubbles (pink with white outline)
 PINK = (236, 72, 140, 255)
-for i, t in enumerate(["(와... 호흡 좋다!)", "(보는 나도 신나네 ㅎㅎ)"]):
+for i, t in enumerate(CFG.get("reacts", ["(와... 호흡 좋다!)"])):
     r = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     rd = ImageDraw.Draw(r)
     rd.text((W / 2, BAND + 80), t, font=font(58, FONT_B), fill=PINK, anchor="mm",
