@@ -28,7 +28,7 @@
 
 ## 사람 확대 + 슬로우모션 (사용자 요청 기준)
 - 사람이 작게 보이면 따라가며 확대: `pip install "opencv-python-headless<5"` 후
-  `tools/detect_people.py 원본 길이 dets.json` → `tools/track_crop.py 원본 dets.json 길이 1.35 crop.mp4` (1.35배 확대, 두 사람 중심을 따라감). 6번째 인자는 두 사람 중심을 둘 세로 위치(기본 860). 머리가 제목 띠에 가리면 확대 1.4 / 위치 930.
+  `tools/detect_people.py 원본 길이 dets.json` → `tools/track_crop.py 원본 dets.json 길이 1.35 crop.mp4` (1.35배 확대, 두 사람 중심을 따라감). 6번째 인자는 두 사람 중심을 둘 세로 위치(기본 860). 머리가 제목 띠에 가리면 확대 1.4 / 위치 930. 원래 사람이 크게 찍힌 영상(사람 키가 화면 절반 이상)은 1.15 / 950. 확대 후 미리보기로 머리·발이 다 보이는지 꼭 확인한다.
 - 안고 돌기·회전 장면은 0.5배 슬로우모션: `minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,setpts=2*PTS,fps=30`.
   회전 구간은 4fps 프레임 시트를 보고 직접 찾는다. 소리는 원본 음악을 끊김 없이 그대로 쓴다. **음악은 영상 끝까지 꾸준히 나와야 한다. 끝부분 페이드아웃 금지, 중간에 끊기면 안 된다.**
   슬로우모션으로 영상이 원본보다 길어지면 음악을 따로 만든다: `ffmpeg -i 원본 -ss 2 -i 원본 -filter_complex "[0:a][1:a]acrossfade=d=1[a]" -map "[a]" music.wav`
