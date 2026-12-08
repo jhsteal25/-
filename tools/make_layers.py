@@ -12,7 +12,7 @@ KR = 1  # index of KR face in ttc
 YEL = (251, 231, 35, 255)
 WHITE = (255, 255, 255, 255)
 BLACK = (10, 11, 10, 255)
-BAND = 285
+BAND = 285  # overridden by cfg "band" below
 
 def font(size, path=FONT):
     for idx in range(10):
@@ -47,15 +47,17 @@ def parts(spec):
 
 TITLE = parts(CFG.get("title", "[신나는] 지루박 김밥댄스"))
 TITLE_SIZE = CFG.get("title_size", 96)
+BAND = CFG.get("band", 285)  # top band height; smaller to cover a source title without hiding heads
+K = BAND / 285
 CREDIT = CFG.get("credit", "♪ 김밥댄스")
 img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 d = ImageDraw.Draw(img)
 d.rectangle([0, 0, W, BAND], fill=BLACK)
-lf = font(40, FONT_B)
+lf = font(int(40 * K), FONT_B)
 lw = d.textlength("사교댄스", font=lf)
-d.rounded_rectangle([60, 48, 60 + lw + 40, 112], radius=12, fill=YEL)
-d.text((80, 80), "사교댄스", font=lf, fill=BLACK, anchor="lm")
-two_tone(d, TITLE, TITLE_SIZE, 198)
+d.rounded_rectangle([60, 48 * K, 60 + lw + 40 * K, 112 * K], radius=12, fill=YEL)
+d.text((60 + 20 * K, 80 * K), "사교댄스", font=lf, fill=BLACK, anchor="lm")
+two_tone(d, TITLE, TITLE_SIZE, int(198 * K))
 d.rectangle([0, BAND - 6, W, BAND], fill=YEL)
 g0, g1 = int(H * 0.66), int(H * 0.84)
 for y in range(g0, H):
