@@ -2,9 +2,13 @@
 Crops a full-height 9:16 window (no zoom beyond what the 9:16 cut needs) and keeps the
 couple's horizontal centre in the middle, moving smoothly like a camera pan.
 
-usage: track_hcrop.py src.mp4 dur out.mp4 [content="x0:w"]
+usage: track_hcrop.py src.mp4 dur out.mp4 [content="x0:w"] [crop_w] [top_y]
   content: the picture area inside black side bars, from
            ffmpeg -vf cropdetect (e.g. "658:2436"). Default: whole width.
+  crop_w:  width of the window cut from the source (default = 9:16 of the height).
+           When dancers are filmed close and full height, a wider window (e.g. 1900 of 2436)
+           keeps BOTH dancers head-to-foot; it is scaled to 1080 wide and placed at top_y.
+  top_y:   where the picture starts in the 1920 frame (default 0; e.g. 300 = just under the band).
 """
 import sys, subprocess, cv2, numpy as np
 
@@ -18,6 +22,9 @@ else:
     CX0, CWD = 0, FW
 W, H = 1080, 1920
 CW = int(round(FH * 9 / 16)) // 2 * 2           # crop width for a full-height 9:16 window
+if len(sys.argv) > 5: CW = int(sys.argv[5]) // 2 * 2
+TOP = int(sys.argv[6]) if len(sys.argv) > 6 else 0
+OH = min(H - TOP, int(round(FH * W / CW)) // 2 * 2)   # scaled picture height
 
 # ---- detection pass on a small proxy (5 fps) ----
 PH = 540
@@ -53,7 +60,10 @@ while True:
     t = i / fps
     if not ok or t >= dur: break
     x0 = int(np.clip(np.interp(t, ts, cx) - CW / 2, lo, hi))
-    ff.stdin.write(cv2.resize(fr[:, x0:x0 + CW], (W, H), interpolation=cv2.INTER_AREA).tobytes())
+    pic = cv2.resize(fr[:, x0:x0 + CW], (W, int(round(FH * W / CW))), interpolation=cv2.INTER_AREA)
+    canvas = np.zeros((H, W, 3), np.uint8)
+    canvas[TOP:TOP + OH] = pic[:OH]
+    ff.stdin.write(canvas.tobytes())
     i += 1
 ff.stdin.close(); ff.wait()
 print("frames", i)
