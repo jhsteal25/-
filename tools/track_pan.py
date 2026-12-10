@@ -2,9 +2,11 @@
 visible window between the top title band and the bottom caption area.
 The uncovered strip is black and falls under the band / bottom gradient, so it is never seen.
 
-usage: track_pan.py src.mp4 dets.json dur out.mp4 [band=285] [feet_ranges]
+usage: track_pan.py src.mp4 dets.json dur out.mp4 [band=285] [feet_ranges] [down_ranges]
   feet_ranges: "12.5-15,30-33" -> in these source seconds keep the FEET visible
                (head may go under the band). Elsewhere the HEAD is kept visible.
+  down_ranges: "9.6-12.3" -> close-up where the detector fails and heads touch the frame top:
+               push the picture fully down (MAX_DOWN) in these source seconds.
 If the couple fits in the window, they are simply centred in it (head and feet both visible).
 """
 import sys, json, subprocess, cv2, numpy as np
@@ -14,6 +16,9 @@ BAND = int(sys.argv[5]) if len(sys.argv) > 5 else 285
 FEET = []
 if len(sys.argv) > 6 and sys.argv[6]:
     FEET = [tuple(map(float, r.split("-"))) for r in sys.argv[6].split(",")]
+DOWN = []
+if len(sys.argv) > 7 and sys.argv[7]:
+    DOWN = [tuple(map(float, r.split("-"))) for r in sys.argv[7].split(",")]
 W, H = 1080, 1920
 TOP = BAND + 30        # head top must stay below this
 BOTTOM = 1450          # feet must stay above this (captions start below)
@@ -34,6 +39,8 @@ for r in d["dets"]:
 ts, heads, feet = map(np.array, (ts, heads, feet))
 
 def want_dy(t, head, foot):
+    if any(a <= t <= b for a, b in DOWN):
+        return BAND + 5   # picture top edge just under the band (no black strip)
     if any(a <= t <= b for a, b in FEET):        # feet matter here: lift so the feet clear the captions
         return min(BOTTOM - foot, max(0.0, TOP - head))
     if foot - head <= BOTTOM - TOP:              # whole body fits: centre it, but never lift above head rule
