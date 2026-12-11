@@ -4,6 +4,7 @@ usage: track_color.py src.mp4 dur zoom out.mp4 [target_y=700] [h_lo-h_hi] [s_min
   The centre of the coloured clothing (torso) is kept at x = middle, y = target_y of the
   1080x1920 output. Default colour = neon yellow / yellow-green (OpenCV hue 25-45).
   Pixels in the top 25% of the frame (ceiling lights) are ignored.
+  Landscape source: crop is 9:16 of height FH/zoom (zoom 0.85 = person ~half the frame).
   Zoom: pick it so the whole person (head to feet) fits between the title band (~315)
   and the captions (~1450); check previews.
 """
@@ -19,7 +20,11 @@ W, H = 1080, 1920
 cap = cv2.VideoCapture(src)
 fps = cap.get(cv2.CAP_PROP_FPS)
 FW, FH = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-CW, CH = int(FW / Z) // 2 * 2, int(FH / Z) // 2 * 2
+# crop keeps the 9:16 output shape (works for portrait and landscape sources).
+# zoom < 1 means the crop is taller than the source: the outside is black (top hides under the band).
+CH = int(FH / Z) // 2 * 2
+CW = int(CH * W / H) // 2 * 2
+PADY = (CH - FH) // 2 + CH // 4 if Z < 1 else 0  # black margin so the picture can move down
 
 # ---- pass 1: colour centroid at 10 fps on a small copy ----
 step = max(1, int(round(fps / 10)))
@@ -64,7 +69,9 @@ while True:
     if not ok or t >= dur: break
     x = np.interp(t, ts, xs); y = np.interp(t, ts, ys)
     x0 = int(np.clip(x - CW / 2, 0, FW - CW))
-    y0 = int(np.clip(y - TY / Z, 0, FH - CH))
+    y0 = int(np.clip(y - TY * CH / H, -PADY, FH + PADY - CH))
+    if PADY: fr = cv2.copyMakeBorder(fr, PADY, PADY, 0, 0, cv2.BORDER_CONSTANT, value=0)
+    y0 += PADY
     ff.stdin.write(cv2.resize(fr[y0:y0 + CH, x0:x0 + CW], (W, H), interpolation=cv2.INTER_LANCZOS4).tobytes())
     i += 1
 ff.stdin.close(); ff.wait()
