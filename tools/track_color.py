@@ -1,6 +1,7 @@
 """Zoom in on ONE dancer found by clothing colour (e.g. "the woman in yellow") and follow her.
 
-usage: track_color.py src.mp4 dur zoom out.mp4 [target_y=700] [h_lo-h_hi] [s_min] [v_min] [skip="a-b,c-d"] [start_x] [gate] [down="a-b"]
+usage: track_color.py src.mp4 dur zoom out.mp4 [target_y=700] [h_lo-h_hi] [s_min] [v_min] [skip="a-b,c-d"] [start_x] [gate] [down="a-b"] [top_cut=0.25]
+  top_cut: fraction of the frame top to ignore (raise to ~0.36 if a blue TV screen sits near the person).
   down: source seconds where people come close to the camera and heads hit the title band;
   there the picture slides down (smooth 0.5 s) so the source top sits just under the band.
   Black clothes: give h_lo-h_hi = "dark"; then v_min is the MAX brightness (e.g. 55) and s_min is ignored.
@@ -28,6 +29,7 @@ SKIP = [tuple(map(float, r.split("-"))) for r in sys.argv[9].split(",")] if len(
 START_X = float(sys.argv[10]) if len(sys.argv) > 10 and sys.argv[10] else 0.5
 GATE = float(sys.argv[11]) if len(sys.argv) > 11 else 1e9
 DOWN = [tuple(map(float, r.split("-"))) for r in sys.argv[12].split(",")] if len(sys.argv) > 12 and sys.argv[12] else []
+TOPCUT = float(sys.argv[13]) if len(sys.argv) > 13 else 0.25
 W, H = 1080, 1920
 
 cap = cv2.VideoCapture(src)
@@ -57,7 +59,7 @@ while True:
             m = cv2.inRange(hsv, (HLO, SMIN, VMIN), (HHI, 255, 255))
         else:  # wraps around (red): e.g. 170-8
             m = cv2.inRange(hsv, (HLO, SMIN, VMIN), (180, 255, 255)) | cv2.inRange(hsv, (0, SMIN, VMIN), (HHI, 255, 255))
-        m[: m.shape[0] // 4] = 0
+        m[: int(m.shape[0] * TOPCUT)] = 0
         m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
         n, lab, st, cen = cv2.connectedComponentsWithStats(m)
         if n > 1:
