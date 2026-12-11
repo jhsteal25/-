@@ -3,6 +3,7 @@
 usage: track_color.py src.mp4 dur zoom out.mp4 [target_y=700] [h_lo-h_hi] [s_min] [v_min]
   The centre of the coloured clothing (torso) is kept at x = middle, y = target_y of the
   1080x1920 output. Default colour = neon yellow / yellow-green (OpenCV hue 25-45).
+  Red wraps around: give e.g. 170-8.
   Pixels in the top 25% of the frame (ceiling lights) are ignored.
   Landscape source: crop is 9:16 of height FH/zoom (zoom 0.85 = person ~half the frame).
   Zoom: pick it so the whole person (head to feet) fits between the title band (~315)
@@ -37,7 +38,10 @@ while True:
     if i % step == 0:
         sm = cv2.resize(fr, (FW // 4, FH // 4))
         hsv = cv2.cvtColor(sm, cv2.COLOR_BGR2HSV)
-        m = cv2.inRange(hsv, (HLO, SMIN, VMIN), (HHI, 255, 255))
+        if HLO <= HHI:
+            m = cv2.inRange(hsv, (HLO, SMIN, VMIN), (HHI, 255, 255))
+        else:  # wraps around (red): e.g. 170-8
+            m = cv2.inRange(hsv, (HLO, SMIN, VMIN), (180, 255, 255)) | cv2.inRange(hsv, (0, SMIN, VMIN), (HHI, 255, 255))
         m[: m.shape[0] // 4] = 0
         m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
         n, lab, st, cen = cv2.connectedComponentsWithStats(m)
