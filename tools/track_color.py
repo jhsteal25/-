@@ -1,6 +1,6 @@
 """Zoom in on ONE dancer found by clothing colour (e.g. "the woman in yellow") and follow her.
 
-usage: track_color.py src.mp4 dur zoom out.mp4 [target_y=700] [h_lo-h_hi] [s_min] [v_min]
+usage: track_color.py src.mp4 dur zoom out.mp4 [target_y=700] [h_lo-h_hi] [s_min] [v_min] [skip="a-b,c-d"]
   The centre of the coloured clothing (torso) is kept at x = middle, y = target_y of the
   1080x1920 output. Default colour = neon yellow / yellow-green (OpenCV hue 25-45).
   Red wraps around: give e.g. 170-8.
@@ -16,6 +16,8 @@ TY = float(sys.argv[5]) if len(sys.argv) > 5 else 700
 HLO, HHI = map(int, (sys.argv[6] if len(sys.argv) > 6 else "25-45").split("-"))
 SMIN = int(sys.argv[7]) if len(sys.argv) > 7 else 110
 VMIN = int(sys.argv[8]) if len(sys.argv) > 8 else 120
+# 9th arg: source seconds to ignore (someone else in the same colour passes the camera), e.g. "3.8-8.6"
+SKIP = [tuple(map(float, r.split("-"))) for r in sys.argv[9].split(",")] if len(sys.argv) > 9 and sys.argv[9] else []
 W, H = 1080, 1920
 
 cap = cv2.VideoCapture(src)
@@ -35,7 +37,7 @@ i = 0
 while True:
     ok, fr = cap.read()
     if not ok or i / fps > dur: break
-    if i % step == 0:
+    if i % step == 0 and not any(a <= i / fps <= b for a, b in SKIP):
         sm = cv2.resize(fr, (FW // 4, FH // 4))
         hsv = cv2.cvtColor(sm, cv2.COLOR_BGR2HSV)
         if HLO <= HHI:
