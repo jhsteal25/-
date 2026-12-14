@@ -13,7 +13,7 @@
   `https://drive.usercontent.google.com/download?id=<파일ID>&export=download&confirm=t` 로 받는다.
   (환경 "Drive 영상 다운로드"에 drive.google.com, drive.usercontent.google.com 허용됨)
 - Google Drive 커넥터는 다운로드 10MB, 업로드 약 7.5MB 제한 → 큰 파일은 커넥터로 주고받지 않는다.
-- 결과물은 채팅(SendUserFile)으로 보낸다. 101MB까지 전송 확인됨.
+- 결과물은 채팅(SendUserFile)으로 보낸다. 108MB까지 전송 확인됨.
 - **화질 저하 금지**: 해상도·비트레이트 낮추기, 자막/컷 빼기 금지. 재인코딩은 `libx264 -crf 18 -preset medium`, 오디오는 `-c:a copy`.
 - 너무 커서 채팅 전송이 실패하면 재인코딩 없이(`-c copy`) 나눠서 보낸다.
 - 작업 후 사용자에게 드라이브 공유 설정을 "제한됨"으로 돌리라고 안내한다.
@@ -48,6 +48,8 @@
 - 원본이 가로 영상(예: 3840x2160, 양옆 검은 띠 포함)이면 `ffmpeg -vf cropdetect`로 그림 영역을 찾고
   `tools/track_hcrop.py 원본 길이 vert.mp4 x0:폭 [자를폭] [위치]`로 세로로 만든다. 사람이 가깝게 꽉 차게 찍혔으면
   9:16로만 자르면 한 사람이 잘리고 머리가 띠에 걸리므로 `1900 300`(넓게 잘라 띠 바로 아래에 배치)처럼 두 사람 머리~발이 다 보이게 한다.
+  검은 옷 커플이 여럿인 무도장에서 "이 커플이 메인"이면 자동 감지가 다른 커플로 튄다 → 2.5초마다 격자 프레임 시트(`drawgrid=w=48`, 480폭)를 보고 커플 가운데 x비율을 직접 적어
+  `track_hcrop.py 원본 길이 out.mp4 0:3840 1400 200 "keys=0:0.49,2.5:0.47,..."`로 따라간다 (1400/200 = 적당히 확대, 머리는 띠 아래). 커플이 화면 끝이나 남자 등만 보이는 구간은 뺀다.
 - 원본 해상도가 1080x1920보다 작으면(예: 720x1278) 먼저 `scale=1080:-2:flags=lanczos,pad=1080:1920`(crf 16)으로 키운 뒤 감지·작업한다.
   - 원본에 제목이 이미 박혀 있으면 화면을 내릴 때 그 제목도 같이 내려와 보이므로, 가능하면 제목 없는 원본을 받는다.
 - 안고 돌기·회전 장면은 0.5배 슬로우모션: `minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,setpts=2*PTS,fps=30`.
