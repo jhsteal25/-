@@ -50,9 +50,10 @@ TITLE_SIZE = CFG.get("title_size", 96)
 BAND = CFG.get("band", 285)  # top band height; smaller to cover a source title without hiding heads
 K = BAND / 285
 CREDIT = CFG.get("credit", "♪ 김밥댄스")
+BG = tuple(CFG.get("bg", [10, 11, 10]))  # band/bottom background colour, e.g. pink [214, 51, 132]
 img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 d = ImageDraw.Draw(img)
-d.rectangle([0, 0, W, BAND], fill=BLACK)
+d.rectangle([0, 0, W, BAND], fill=BG + (255,))
 lf = font(int(40 * K), FONT_B)
 lw = d.textlength("사교댄스", font=lf)
 d.rounded_rectangle([60, 48 * K, 60 + lw + 40 * K, 112 * K], radius=12, fill=YEL)
@@ -62,7 +63,7 @@ d.rectangle([0, BAND - 6, W, BAND], fill=YEL)
 g0, g1 = int(H * 0.66), int(H * 0.84)
 for y in range(g0, H):
     a = 255 if y >= g1 else int(255 * ((y - g0) / (g1 - g0)) ** 1.3)
-    d.line([(0, y), (W, y)], fill=(10, 11, 10, a))
+    d.line([(0, y), (W, y)], fill=BG + (a,))
 cf = font(36, FONT_B)
 d.text((W / 2, int(H * 0.885)), CREDIT, font=cf, fill=WHITE, anchor="mm")
 img.save(f"{OUT}/static.png")
