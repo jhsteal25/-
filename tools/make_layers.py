@@ -60,12 +60,15 @@ d.rounded_rectangle([60, 48 * K, 60 + lw + 40 * K, 112 * K], radius=12, fill=YEL
 d.text((60 + 20 * K, 80 * K), "사교댄스", font=lf, fill=BLACK, anchor="lm")
 two_tone(d, TITLE, TITLE_SIZE, int(198 * K))
 d.rectangle([0, BAND - 6, W, BAND], fill=YEL)
-g0, g1 = int(H * 0.66), int(H * 0.84)
+# "bottom": start of the bottom background as a fraction of H (default 0.66 = wide; 0.80 = narrow)
+BOTTOM = CFG.get("bottom", 0.66)
+NARROW = BOTTOM > 0.7
+g0, g1 = int(H * BOTTOM), int(H * (BOTTOM + 0.07 if NARROW else 0.84))
 for y in range(g0, H):
     a = 255 if y >= g1 else int(255 * ((y - g0) / (g1 - g0)) ** 1.3)
     d.line([(0, y), (W, y)], fill=BG + (a,))
 cf = font(36, FONT_B)
-d.text((W / 2, int(H * 0.885)), CREDIT, font=cf, fill=WHITE, anchor="mm")
+d.text((W / 2, int(H * (0.945 if NARROW else 0.885))), CREDIT, font=cf, fill=WHITE, anchor="mm")
 img.save(f"{OUT}/static.png")
 
 # captions: (small, big parts)
@@ -74,10 +77,10 @@ CAPS = [(c[0], parts(c[1])) for c in CFG.get("caps", [
 ])]
 for i, (small, big) in enumerate(CAPS):
     a = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    pill(ImageDraw.Draw(a), small, 44, int(H * 0.755))
+    pill(ImageDraw.Draw(a), small, 44, int(H * (BOTTOM + 0.005 if NARROW else 0.755)))
     a.save(f"{OUT}/cap{i}_s.png")
     b = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    two_tone(ImageDraw.Draw(b), big, 128, int(H * 0.82))
+    two_tone(ImageDraw.Draw(b), big, 118 if NARROW else 128, int(H * (BOTTOM + 0.07 if NARROW else 0.82)), stroke=8 if NARROW else 0)
     b.save(f"{OUT}/cap{i}_b.png")
 
 # reaction bubbles (pink with white outline)
