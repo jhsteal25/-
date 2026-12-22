@@ -1,8 +1,8 @@
 """Landscape source -> vertical 1080x1920 that keeps TWO dancers (found by clothing colour)
 in the picture, e.g. "두 남자 다 나오게" (blue-shirt man + red-top partner of the other man).
 
-usage: track_two_color.py src.mp4 dur out.mp4 colorA colorB [top_y=290] [min_w=1000] [max_w=1500] [margin=460]
-  colorX = "hlo-hhi:smin:vmin" (OpenCV HSV). Red wraps: "170-8:120:80". Blue shirt: "100-125:150:60".
+usage: track_two_color.py src.mp4 dur out.mp4 colorA colorB [top_y=290] [min_w=1000] [max_w=1500] [margin=460] [bg=R,G,B]
+  colorX = "hlo-hhi:smin:vmin" (OpenCV HSV), or "dark" (black clothes). Red wraps: "170-8:120:80". Blue shirt: "100-125:150:60".
   The window width follows the distance between the two colours (+margin), between min_w and max_w,
   full source height, scaled to 1080 wide and placed at top_y (just under the title band).
   Width and centre are smoothed so it moves like a camera pan/zoom.
@@ -15,13 +15,17 @@ TOP = int(sys.argv[6]) if len(sys.argv) > 6 else 290
 MINW = int(sys.argv[7]) if len(sys.argv) > 7 else 1000
 MAXW = int(sys.argv[8]) if len(sys.argv) > 8 else 1500
 MARGIN = int(sys.argv[9]) if len(sys.argv) > 9 else 460
+# 10th arg: background colour R,G,B for the area below the picture (default black), e.g. "25,95,225"
+BGC = tuple(int(x) for x in sys.argv[10].split(",")) if len(sys.argv) > 10 else (0, 0, 0)
 W, H = 1080, 1920
 
 def parse(c):
+    if c == "dark": return ("dark",)
     h, s, v = c.split(":"); lo, hi = map(int, h.split("-")); return lo, hi, int(s), int(v)
 cols = [parse(c) for c in cols]
 
 def mask(hsv, c):
+    if c[0] == "dark": return cv2.inRange(hsv, (0, 0, 0), (180, 255, 50))
     lo, hi, s, v = c
     if lo <= hi: return cv2.inRange(hsv, (lo, s, v), (hi, 255, 255))
     return cv2.inRange(hsv, (lo, s, v), (180, 255, 255)) | cv2.inRange(hsv, (0, s, v), (hi, 255, 255))
@@ -74,7 +78,7 @@ while True:
     x0 = int(np.clip(np.interp(t, ts, cs) - cw / 2, 0, FW - cw))
     ph = int(round(FH * W / cw))
     pic = cv2.resize(fr[:, x0:x0 + cw], (W, ph), interpolation=cv2.INTER_LANCZOS4 if cw < W else cv2.INTER_AREA)
-    canvas = np.zeros((H, W, 3), np.uint8)
+    canvas = np.empty((H, W, 3), np.uint8); canvas[:] = BGC[::-1]  # frames are BGR
     oh = min(H - TOP, ph)
     canvas[TOP:TOP + oh] = pic[:oh]
     ff.stdin.write(canvas.tobytes())
