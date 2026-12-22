@@ -1,6 +1,6 @@
 """Zoom in on ONE dancer found by clothing colour (e.g. "the woman in yellow") and follow her.
 
-usage: track_color.py src.mp4 dur zoom out.mp4 [target_y=700] [h_lo-h_hi] [s_min] [v_min] [skip="a-b,c-d"] [start_x] [gate] [down="a-b"] [top_cut=0.25]
+usage: track_color.py src.mp4 dur zoom out.mp4 [target_y=700] [h_lo-h_hi] [s_min] [v_min] [skip="a-b,c-d"] [start_x] [gate] [down="a-b"] [top_cut=0.25] [pad=R,G,B]
   top_cut: fraction of the frame top to ignore (raise to ~0.36 if a blue TV screen sits near the person).
   down: source seconds where people come close to the camera and heads hit the title band;
   there the picture slides down (smooth 0.5 s) so the source top sits just under the band.
@@ -30,6 +30,8 @@ START_X = float(sys.argv[10]) if len(sys.argv) > 10 and sys.argv[10] else 0.5
 GATE = float(sys.argv[11]) if len(sys.argv) > 11 else 1e9
 DOWN = [tuple(map(float, r.split("-"))) for r in sys.argv[12].split(",")] if len(sys.argv) > 12 and sys.argv[12] else []
 TOPCUT = float(sys.argv[13]) if len(sys.argv) > 13 else 0.25
+# 14th arg: colour R,G,B of the margin added when zoom < 1 (default black), e.g. "25,95,225" for a blue layout
+PADC = [int(x) for x in sys.argv[14].split(",")][::-1] if len(sys.argv) > 14 else 0
 W, H = 1080, 1920
 
 cap = cv2.VideoCapture(src)
@@ -100,7 +102,7 @@ while True:
         w = max(0.0, w)
         y0 = (1 - w) * y0 + w * max(-PADY, min(y0, -300 * CH / H))
     y0 = int(y0)
-    if PADY: fr = cv2.copyMakeBorder(fr, PADY, PADY, 0, 0, cv2.BORDER_CONSTANT, value=0)
+    if PADY: fr = cv2.copyMakeBorder(fr, PADY, PADY, 0, 0, cv2.BORDER_CONSTANT, value=PADC)
     y0 += PADY
     ff.stdin.write(cv2.resize(fr[y0:y0 + CH, x0:x0 + CW], (W, H), interpolation=cv2.INTER_LANCZOS4).tobytes())
     i += 1
