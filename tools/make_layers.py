@@ -21,10 +21,14 @@ def font(size, path=FONT):
             return f
     return ImageFont.truetype(path, size)
 
+TEXT_BG = False  # set from config "text_bg": black rounded box behind title and captions
+
 def two_tone(draw, parts, size, cy, path=FONT, stroke=0):
     f = font(size, path)
     total = sum(draw.textlength(t, font=f) for t, _ in parts)
     x = (W - total) / 2
+    if TEXT_BG:
+        draw.rounded_rectangle([x - 28, cy - size * 0.68, x + total + 28, cy + size * 0.68], radius=int(size * 0.3), fill=(0, 0, 0, 225))
     for t, c in parts:
         draw.text((x, cy), t, font=f, fill=c, anchor="lm", stroke_width=stroke, stroke_fill=BLACK)
         x += draw.textlength(t, font=f)
@@ -50,7 +54,8 @@ TITLE_SIZE = CFG.get("title_size", 96)
 BAND = CFG.get("band", 285)  # top band height; smaller to cover a source title without hiding heads
 K = BAND / 285
 CREDIT = CFG.get("credit", "♪ 김밥댄스")
-BG = tuple(CFG.get("bg", [10, 11, 10]))  # band/bottom background colour, e.g. pink [214, 51, 132]
+BG = tuple(CFG.get("bg", [10, 11, 10]))
+TEXT_BG = CFG.get("text_bg", False)  # band/bottom background colour, e.g. pink [214, 51, 132]
 img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 d = ImageDraw.Draw(img)
 d.rectangle([0, 0, W, BAND], fill=BG + (255,))
