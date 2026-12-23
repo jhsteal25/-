@@ -58,7 +58,11 @@ lf = font(int(40 * K), FONT_B)
 lw = d.textlength("사교댄스", font=lf)
 d.rounded_rectangle([60, 48 * K, 60 + lw + 40 * K, 112 * K], radius=12, fill=YEL)
 d.text((60 + 20 * K, 80 * K), "사교댄스", font=lf, fill=BLACK, anchor="lm")
-two_tone(d, TITLE, TITLE_SIZE, int(198 * K))
+if CFG.get("title2"):  # two-line title: first line a bit higher, second line below it
+    two_tone(d, TITLE, TITLE_SIZE, int(160 * K))
+    two_tone(d, parts(CFG["title2"]), CFG.get("title2_size", 62), int(238 * K))
+else:
+    two_tone(d, TITLE, TITLE_SIZE, int(198 * K))
 d.rectangle([0, BAND - 6, W, BAND], fill=YEL)
 # "bottom": start of the bottom background as a fraction of H (default 0.66 = wide; 0.80 = narrow)
 BOTTOM = CFG.get("bottom", 0.66)
