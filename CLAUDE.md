@@ -13,7 +13,7 @@
   `https://drive.usercontent.google.com/download?id=<파일ID>&export=download&confirm=t` 로 받는다.
   (환경 "Drive 영상 다운로드"에 drive.google.com, drive.usercontent.google.com 허용됨)
 - Google Drive 커넥터는 다운로드 10MB, 업로드 약 7.5MB 제한 → 큰 파일은 커넥터로 주고받지 않는다.
-- 결과물은 채팅(SendUserFile)으로 보낸다. 155MB까지 전송 확인됨.
+- 결과물은 채팅(SendUserFile)으로 보낸다. 371MB까지 전송 확인됨.
 - **화질 저하 금지**: 해상도·비트레이트 낮추기, 자막/컷 빼기 금지. 재인코딩은 `libx264 -crf 18 -preset medium`, 오디오는 `-c:a copy`.
 - 너무 커서 채팅 전송이 실패하면 재인코딩 없이(`-c copy`) 나눠서 보낸다.
 - 작업 후 사용자에게 드라이브 공유 설정을 "제한됨"으로 돌리라고 안내한다.
