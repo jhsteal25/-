@@ -2,7 +2,7 @@
 visible window between the top title band and the bottom caption area.
 The uncovered strip is black and falls under the band / bottom gradient, so it is never seen.
 
-usage: track_pan.py src.mp4 dets.json dur out.mp4 [band=285] [feet_ranges] [down_ranges]
+usage: track_pan.py src.mp4 dets.json dur out.mp4 [band=285] [feet_ranges] [down_ranges]  [8th: strip colour R,G,B e.g. "25,95,225"]
   feet_ranges: "12.5-15,30-33" -> in these source seconds keep the FEET visible
                (head may go under the band). Elsewhere the HEAD is kept visible.
   down_ranges: "9.6-12.3" -> close-up where the detector fails and heads touch the frame top:
@@ -60,7 +60,8 @@ ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fm
                        "-s", f"{W}x{H}", "-r", str(fps), "-i", "-", "-c:v", "libx264",
                        "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p", out],
                       stdin=subprocess.PIPE)
-canvas = np.zeros((H, W, 3), np.uint8)
+canvas = np.empty((H, W, 3), np.uint8)
+BGC = tuple(int(x) for x in sys.argv[8].split(","))[::-1] if len(sys.argv) > 8 and sys.argv[8] else (0, 0, 0)  # 8th arg: strip colour R,G,B (frames are BGR)
 i = 0
 while True:
     ok, fr = cap.read()
@@ -69,7 +70,7 @@ while True:
     if fr.shape[1] != W or fr.shape[0] != H:
         fr = cv2.resize(fr, (W, H), interpolation=cv2.INTER_LANCZOS4)
     s = int(round(np.interp(t, ts, dy))) if len(ts) else 0
-    canvas[:] = 0
+    canvas[:] = BGC
     if s >= 0: canvas[s:] = fr[:H - s]
     else: canvas[:H + s] = fr[-s:]
     ff.stdin.write(canvas.tobytes())
