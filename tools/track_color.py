@@ -32,6 +32,8 @@ DOWN = [tuple(map(float, r.split("-"))) for r in sys.argv[12].split(",")] if len
 TOPCUT = float(sys.argv[13]) if len(sys.argv) > 13 else 0.25
 # 14th arg: colour R,G,B of the margin added when zoom < 1 (default black), e.g. "25,95,225" for a blue layout
 PADC = [int(x) for x in sys.argv[14].split(",")][::-1] if len(sys.argv) > 14 else 0
+# 15th arg: fraction of the frame bottom to ignore (burned-in captions / phone label), e.g. 0.82
+BOTCUT = float(sys.argv[15]) if len(sys.argv) > 15 else 1.0
 W, H = 1080, 1920
 
 cap = cv2.VideoCapture(src)
@@ -62,6 +64,7 @@ while True:
         else:  # wraps around (red): e.g. 170-8
             m = cv2.inRange(hsv, (HLO, SMIN, VMIN), (180, 255, 255)) | cv2.inRange(hsv, (0, SMIN, VMIN), (HHI, 255, 255))
         m[: int(m.shape[0] * TOPCUT)] = 0
+        m[int(m.shape[0] * BOTCUT):] = 0
         m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
         n, lab, st, cen = cv2.connectedComponentsWithStats(m)
         if n > 1:
