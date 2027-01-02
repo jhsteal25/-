@@ -60,9 +60,10 @@ img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 d = ImageDraw.Draw(img)
 d.rectangle([0, 0, W, BAND], fill=BG + (255,))
 lf = font(int(40 * K), FONT_B)
-lw = d.textlength("사교댄스", font=lf)
+LABEL = CFG.get("label", "사교댄스")  # small yellow tag at top-left
+lw = d.textlength(LABEL, font=lf)
 d.rounded_rectangle([60, 48 * K, 60 + lw + 40 * K, 112 * K], radius=12, fill=YEL)
-d.text((60 + 20 * K, 80 * K), "사교댄스", font=lf, fill=BLACK, anchor="lm")
+d.text((60 + 20 * K, 80 * K), LABEL, font=lf, fill=BLACK, anchor="lm")
 if CFG.get("title2"):  # two-line title: first line a bit higher, second line below it
     two_tone(d, TITLE, TITLE_SIZE, int(160 * K))
     two_tone(d, parts(CFG["title2"]), CFG.get("title2_size", 62), int(238 * K))
